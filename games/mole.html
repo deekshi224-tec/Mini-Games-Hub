@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Catch the Mole</title>
+  <link rel="stylesheet" href="../style.css" />
+  <style>
+    /* Ensure the grid container is correctly defined */
+    .mole-grid {
+        display: grid;
+        /* FIX: Using 'repeat(3, 1fr)' ensures 3 equal columns */
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        width: 450px;
+        height: 450px;
+        margin: 20px auto;
+        background: #4a3424; /* Dirt background */
+        padding: 15px;
+        border-radius: 10px;
+    }
+    .hole {
+        background: #795548; /* Hole color */
+        border-radius: 50%;
+        display: flex;
+        align-items: flex-end; /* Moles rise from the bottom */
+        justify-content: center;
+        overflow: hidden;
+        cursor: pointer;
+        /* Key to making the holes appear as circles within the grid cell: */
+        width: 100%;
+        height: 100%;
+    }
+    .mole {
+        font-size: 50px;
+        /* Use 'relative' unit for transform for better scaling */
+        transform: translateY(100%); 
+        transition: transform 0.2s ease-out;
+        cursor: pointer;
+        /* Ensure the mole element itself has a height/width to rise from */
+        height: 50px; 
+    }
+    .hole.active .mole {
+        transform: translateY(0); /* Mole pops up */
+    }
+    
+    /* Additional style for header/score elements to fit the game wrap */
+    .game-wrap {
+        text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="game-wrap">
+    <div class="topbar">
+      <button class="btn" onclick="history.back()">← Back</button>
+      <h2>Catch the Mole</h2>
+      </div>
+
+    <div class="mole-grid" id="gameGrid">
+      </div>
+    
+    <p id="timer" style="font-weight:bold;">Time: 30s</p>
+    <p id="score">Score: 0</p>
+    
+    <div style="margin-top:20px;">
+        <button class="btn" onclick="startGame()">Restart Game</button>
+    </div>
+  </main>
+
+  <script src="../script.js"></script>
+  <script src="mole.js"></script>
+</body>
+</html>

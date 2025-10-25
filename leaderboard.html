@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Leaderboard - Mini Games Hub</title>
+    <style>
+        :root {
+            --bg-dark: #0f1724;
+            --card: #0b1220;
+            --text: #e6eef8;
+            --muted: #9aa7bb;
+            --accent: #00CED1;
+            --accent-dark: #00BFFF;
+            --gold: #FFD700;
+            --silver: #C0C0C0;
+            --bronze: #CD7F32;
+        }
+
+        body, html {
+            height: 100%;
+            margin: 0;
+            overflow-y: auto;
+            background: var(--bg-dark);
+            color: var(--text);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background: var(--bg-dark);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        .topbar h3 {
+            margin: 0;
+            color: var(--accent);
+        }
+
+        .topbar .nav-links {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .topbar .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background 0.2s;
+        }
+
+        .topbar .nav-links a:hover {
+            background: rgba(0, 206, 209, 0.2);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding-bottom: 30px;
+        }
+
+        header h1 {
+            color: var(--accent);
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 1.1em;
+        }
+
+        .game-selector {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--card);
+            border-radius: 10px;
+        }
+
+        .game-btn {
+            padding: 12px 24px;
+            background: var(--card);
+            border: 2px solid var(--muted);
+            color: var(--text);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .game-btn:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .game-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+            font-weight: bold;
+        }
+
+        .leaderboard-container {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .leaderboard-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .leaderboard-header h2 {
+            color: var(--accent);
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .leaderboard-header .game-emoji {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .leaderboard-table thead {
+            background: rgba(0, 206, 209, 0.1);
+        }
+
+        .leaderboard-table th {
+            padding: 15px;
+            text-align: left;
+            color: var(--accent);
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+        }
+
+        .leaderboard-table th:first-child {
+            border-radius: 8px 0 0 0;
+            width: 80px;
+        }
+
+        .leaderboard-table th:last-child {
+            border-radius: 0 8px 0 0;
+        }
+
+        .leaderboard-table tbody tr {
+            border-bottom: 1px solid rgba(154, 167, 187, 0.1);
+            transition: background 0.2s;
+        }
+
+        .leaderboard-table tbody tr:hover {
+            background: rgba(0, 206, 209, 0.05);
+        }
+
+        .leaderboard-table td {
+            padding: 18px 15px;
+            color: var(--text);
+        }
+
+        .rank-cell {
+            font-weight: bold;
+            font-size: 1.3em;
+            text-align: center;
+        }
+
+        .rank-1 { color: var(--gold); }
+        .rank-2 { color: var(--silver); }
+        .rank-3 { color: var(--bronze); }
+
+        .medal {
+            font-size: 1.5em;
+        }
+
+        .username-cell {
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        .score-cell {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .date-cell {
+            color: var(--muted);
+            font-size: 0.9em;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted);
+        }
+
+        .no-data .emoji {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .no-data p {
+            font-size: 1.2em;
+        }
+
+        .current-user-highlight {
+            background: rgba(0, 206, 209, 0.15) !important;
+            border-left: 4px solid var(--accent);
+        }
+
+        .logout-btn {
+            background: none;
+            border: 1px solid #dc3545;
+            color: #dc3545;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .logout-btn:hover {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--muted);
+            margin-top: 50px;
+        }
+
+        @media (max-width: 768px) {
+            .game-selector {
+                gap: 8px;
+            }
+            
+            .game-btn {
+                padding: 10px 16px;
+                font-size: 0.9em;
+            }
+
+            .leaderboard-table th,
+            .leaderboard-table td {
+                padding: 12px 8px;
+                font-size: 0.9em;
+            }
+
+            header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <h3>🏆 Leaderboard</h3>
+        <div class="nav-links">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="index.html">Home</a>
+            <button id="logoutBtn" class="logout-btn" style="display:none;">Logout</button>
+        </div>
+    </div>
+
+    <main class="container">
+        <header>
+            <h1>🏆 Global Leaderboards</h1>
+            <p class="subtitle">See who's dominating the games!</p>
+        </header>
+
+        <div class="game-selector" id="gameSelector">
+            <button class="game-btn active" data-game="snake" data-emoji="🐍">
+                <span class="emoji">🐍</span> Snake
+            </button>
+            <button class="game-btn" data-game="tetris" data-emoji="🧱">
+                <span class="emoji">🧱</span> Tetris
+            </button>
+            <button class="game-btn" data-game="memory" data-emoji="🧠">
+                <span class="emoji">🧠</span> Memory
+            </button>
+            <button class="game-btn" data-game="rps" data-emoji="✊">
+                <span class="emoji">✊</span> RPS
+            </button>
+            <button class="game-btn" data-game="mole" data-emoji="🐹">
+                <span class="emoji">🐹</span> Mole
+            </button>
+            <button class="game-btn" data-game="tictactoe" data-emoji="❌">
+                <span class="emoji">❌</span> Tic-Tac-Toe
+            </button>
+            <button class="game-btn" data-game="hanoi" data-emoji="🗼">
+                <span class="emoji">🗼</span> Hanoi
+            </button>
+            <button class="game-btn" data-game="breakout" data-emoji="🧱">
+                <span class="emoji">🧱</span> Breakout
+            </button>
+        </div>
+
+        <div class="leaderboard-container">
+            <div id="leaderboardContent"></div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Mini Games Hub - Global Leaderboards</p>
+    </footer>
+
+    <script>
+        // No API needed - all data is stored locally
+        let currentGame = 'snake';
+        let currentUser = localStorage.getItem('minigame_currentUser');
+        let allLeaderboards = {};
+
+        const gameNames = {
+            'snake': 'Snake',
+            'tetris': 'Tetris',
+            'memory': 'Memory Cards',
+            'rps': 'Rock Paper Scissors',
+            'mole': 'Catch the Mole',
+            'tictactoe': 'Tic-Tac-Toe',
+            'hanoi': 'Tower of Hanoi',
+            'breakout': 'Breakout'
+        };
+
+        // Sample data to populate leaderboards if no data exists
+        const sampleLeaderboards = {
+            'snake': [
+                { username: 'SnakeMaster', score: 2450, timestamp: new Date('2025-01-15').getTime() },
+                { username: 'SerpentKing', score: 1980, timestamp: new Date('2025-01-14').getTime() },
+                { username: 'PythonPro', score: 1765, timestamp: new Date('2025-01-13').getTime() },
+                { username: 'ViperQueen', score: 1520, timestamp: new Date('2025-01-12').getTime() },
+                { username: 'CobraChamp', score: 1345, timestamp: new Date('2025-01-11').getTime() }
+            ],
+            'tetris': [
+                { username: 'BlockMaster', score: 125000, timestamp: new Date('2025-01-16').getTime() },
+                { username: 'TetrisPro', score: 98000, timestamp: new Date('2025-01-15').getTime() },
+                { username: 'LineClearer', score: 87500, timestamp: new Date('2025-01-14').getTime() },
+                { username: 'BlockBuilder', score: 76500, timestamp: new Date('2025-01-13').getTime() },
+                { username: 'GridGuru', score: 65400, timestamp: new Date('2025-01-12').getTime() }
+            ],
+            'memory': [
+                { username: 'Brainiac', score: 12, timestamp: new Date('2025-01-17').getTime() },
+                { username: 'MemoryMaster', score: 14, timestamp: new Date('2025-01-16').getTime() },
+                { username: 'RecallPro', score: 16, timestamp: new Date('2025-01-15').getTime() },
+                { username: 'MindReader', score: 18, timestamp: new Date('2025-01-14').getTime() },
+                { username: 'ConcentrationKing', score: 20, timestamp: new Date('2025-01-13').getTime() }
+            ],
+            'rps': [
+                { username: 'RockStar', score: 15, timestamp: new Date('2025-01-18').getTime() },
+                { username: 'PaperChamp', score: 12, timestamp: new Date('2025-01-17').getTime() },
+                { username: 'ScissorsPro', score: 10, timestamp: new Date('2025-01-16').getTime() },
+                { username: 'RPSMaster', score: 8, timestamp: new Date('2025-01-15').getTime() },
+                { username: 'DecisionMaker', score: 7, timestamp: new Date('2025-01-14').getTime() }
+            ],
+            'mole': [
+                { username: 'WhackMaster', score: 45, timestamp: new Date('2025-01-19').getTime() },
+                { username: 'MoleHunter', score: 38, timestamp: new Date('2025-01-18').getTime() },
+                { username: 'HammerTime', score: 32, timestamp: new Date('2025-01-17').getTime() },
+                { username: 'FastFingers', score: 28, timestamp: new Date('2025-01-16').getTime() },
+                { username: 'ReflexPro', score: 25, timestamp: new Date('2025-01-15').getTime() }
+            ],
+            'tictactoe': [
+                { username: 'XOXOPro', score: 25, timestamp: new Date('2025-01-20').getTime() },
+                { username: 'GridMaster', score: 22, timestamp: new Date('2025-01-19').getTime() },
+                { username: 'TicTacKing', score: 18, timestamp: new Date('2025-01-18').getTime() },
+                { username: 'CrossZero', score: 15, timestamp: new Date('2025-01-17').getTime() },
+                { username: 'LineMaker', score: 12, timestamp: new Date('2025-01-16').getTime() }
+            ],
+            'hanoi': [
+                { username: 'TowerMaster', score: 120, timestamp: new Date('2025-01-21').getTime() },
+                { username: 'DiskMover', score: 95, timestamp: new Date('2025-01-20').getTime() },
+                { username: 'PuzzleSolver', score: 78, timestamp: new Date('2025-01-19').getTime() },
+                { username: 'RodExpert', score: 65, timestamp: new Date('2025-01-18').getTime() },
+                { username: 'HanoiPro', score: 52, timestamp: new Date('2025-01-17').getTime() }
+            ],
+            'breakout': [
+                { username: 'BrickBreaker', score: 85000, timestamp: new Date('2025-01-22').getTime() },
+                { username: 'PaddlePro', score: 72000, timestamp: new Date('2025-01-21').getTime() },
+                { username: 'BallMaster', score: 65000, timestamp: new Date('2025-01-20').getTime() },
+                { username: 'WallBreaker', score: 58000, timestamp: new Date('2025-01-19').getTime() },
+                { username: 'ArkanoidKing', score: 52000, timestamp: new Date('2025-01-18').getTime() }
+            ]
+        };
+
+        window.addEventListener('load', () => {
+            // Check authentication
+            currentUser = localStorage.getItem('minigame_currentUser');
+            
+            if (currentUser) {
+                const logoutBtn = document.getElementById('logoutBtn');
+                if (logoutBtn) {
+                    logoutBtn.style.display = 'block';
+                    logoutBtn.addEventListener('click', () => {
+                        localStorage.removeItem('minigame_currentUser');
+                        window.location.href = 'login.html';
+                    });
+                }
+            }
+
+            // Setup game selector buttons
+            const gameButtons = document.querySelectorAll('.game-btn');
+            gameButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    gameButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentGame = btn.dataset.game;
+                    displayLeaderboard(currentGame);
+                });
+            });
+
+            // Load all leaderboards from localStorage or use sample data
+            loadAllLeaderboards();
+        });
+
+        function loadAllLeaderboards() {
+            // Try to load leaderboards from localStorage
+            const storedLeaderboards = localStorage.getItem('minigame_leaderboards');
+            
+            if (storedLeaderboards) {
+                allLeaderboards = JSON.parse(storedLeaderboards);
+            } else {
+                // Use sample data if no stored data exists
+                allLeaderboards = sampleLeaderboards;
+                // Save sample data to localStorage for future use
+                localStorage.setItem('minigame_leaderboards', JSON.stringify(allLeaderboards));
+            }
+            
+            // Display the current game's leaderboard
+            displayLeaderboard(currentGame);
+        }
+
+        function displayLeaderboard(game) {
+            const content = document.getElementById('leaderboardContent');
+            const leaderboard = allLeaderboards[game] || [];
+            const gameBtn = document.querySelector(`[data-game="${game}"]`);
+            const gameEmoji = gameBtn ? gameBtn.dataset.emoji : '🎮';
+
+            // Sort the leaderboard by score (highest first)
+            leaderboard.sort((a, b) => b.score - a.score);
+
+            if (leaderboard.length === 0) {
+                content.innerHTML = `
+                    <div class="leaderboard-header">
+                        <div class="game-emoji">${gameEmoji}</div>
+                        <h2>${gameNames[game] || game}</h2>
+                    </div>
+                    <div class="no-data">
+                        <div class="emoji">🎮</div>
+                        <p>No scores yet! Be the first to play and set a record!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let tableHTML = `
+                <div class="leaderboard-header">
+                    <div class="game-emoji">${gameEmoji}</div>
+                    <h2>${gameNames[game]} Leaderboard</h2>
+                </div>
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Player</th>
+                            <th>Score</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            leaderboard.forEach((entry, index) => {
+                const rank = index + 1;
+                const isCurrentUser = entry.username === currentUser;
+                const rowClass = isCurrentUser ? 'current-user-highlight' : '';
+                
+                let rankDisplay = rank;
+                if (rank === 1) rankDisplay = '<span class="medal">🥇</span>';
+                else if (rank === 2) rankDisplay = '<span class="medal">🥈</span>';
+                else if (rank === 3) rankDisplay = '<span class="medal">🥉</span>';
+
+                const date = new Date(entry.timestamp);
+                const dateStr = date.toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric', 
+                    year: 'numeric' 
+                });
+
+                tableHTML += `
+                    <tr class="${rowClass}">
+                        <td class="rank-cell rank-${rank}">${rankDisplay}</td>
+                        <td class="username-cell">
+                            ${isCurrentUser ? '👤 ' : ''}${entry.username}${isCurrentUser ? ' (You)' : ''}
+                        </td>
+                        <td class="score-cell">${entry.score.toLocaleString()}</td>
+                        <td class="date-cell">${dateStr}</td>
+                    </tr>
+                `;
+            });
+
+            tableHTML += `
+                    </tbody>
+                </table>
+            `;
+
+            content.innerHTML = tableHTML;
+        }
+
+        // Function to add a new score (can be called from game pages)
+        window.addScoreToLeaderboard = function(game, username, score) {
+            // Get current leaderboards
+            const storedLeaderboards = localStorage.getItem('minigame_leaderboards');
+            const leaderboards = storedLeaderboards ? JSON.parse(storedLeaderboards) : {...sampleLeaderboards};
+            
+            // Initialize game leaderboard if it doesn't exist
+            if (!leaderboards[game]) {
+                leaderboards[game] = [];
+            }
+            
+            // Add new score
+            leaderboards[game].push({
+                username: username,
+                score: score,
+                timestamp: Date.now()
+            });
+            
+            // Sort by score (highest first) and keep only top 10
+            leaderboards[game].sort((a, b) => b.score - a.score);
+            leaderboards[game] = leaderboards[game].slice(0, 10);
+            
+            // Save back to localStorage
+            localStorage.setItem('minigame_leaderboards', JSON.stringify(leaderboards));
+            
+            // Update the displayed leaderboard if we're on the leaderboard page
+            if (window.location.pathname.includes('leaderboard.html') && game === currentGame) {
+                allLeaderboards = leaderboards;
+                displayLeaderboard(currentGame);
+            }
+        };
+    </script>
+</body>
+</html>

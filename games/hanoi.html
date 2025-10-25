@@ -1,0 +1,76 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tower of Hanoi</title>
+  <link rel="stylesheet" href="../style.css" />
+  <style>
+    /* ... (CSS remains the same) ... */
+    .hanoi-board {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin: 40px auto;
+        padding: 20px;
+        background: var(--card);
+        border-radius: 10px;
+    }
+    .pole {
+        width: 150px;
+        height: 250px;
+        border-bottom: 10px solid #795548; 
+        position: relative;
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: center;
+        padding-bottom: 10px;
+        cursor: pointer; /* IMPORTANT: Make the pole itself clickable */
+    }
+    .pole::before {
+        content: '';
+        position: absolute;
+        bottom: 10px;
+        width: 5px;
+        height: 240px;
+        background: #999;
+        pointer-events: none; /* Prevents the inner element from blocking the pole click */
+    }
+    .disk {
+        height: 20px;
+        background: var(--accent);
+        border: 1px solid #111;
+        border-radius: 5px;
+        margin-bottom: 2px;
+        position: relative;
+        cursor: pointer;
+        transition: transform 0.2s, opacity 0.2s;
+        z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <main class="game-wrap">
+    <div class="topbar">
+      <button class="btn" onclick="history.back()">← Back</button>
+      <h2>Tower of Hanoi</h2>
+      <div class="scoreboard">Moves: <span id="moves">0</span></div>
+    </div>
+
+    <div class="hanoi-board">
+        <div class="pole" id="pole-0" data-index="0"></div>
+        <div class="pole" id="pole-1" data-index="1"></div>
+        <div class="pole" id="pole-2" data-index="2"></div>
+    </div>
+
+    <div style="text-align:center;">
+        <button class="btn" id="solveBtn">Solve (Auto)</button>
+        <button class="btn" id="resetBtn">Reset</button>
+    </div>
+    <p id="status" style="text-align:center; margin-top:15px;">Click the top disk of a pole to select it.</p>
+  </main>
+
+  <script src="../script.js"></script>
+  <script src="hanoi.js"></script>
+</body>
+</html>

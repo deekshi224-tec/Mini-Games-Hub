@@ -1,0 +1,82 @@
+:root{
+  /* Dark Mode Defaults */
+  --bg:#0f1724;
+  --card:#0b1220;
+  --accent:#3dd6a0;
+  --muted:#9aa4b2;
+  --glass: rgba(255,255,255,0.03);
+  --text:#e6eef6;
+  --gradient-start:#071021;
+  --gradient-end:#071827;
+  --canvas-bg: #071827; /* New variable for canvas background */
+}
+
+/* Light Mode Variables */
+.light-mode {
+  --bg:#f8fafc;
+  --card:#ffffff;
+  --accent:#31c48d;
+  --muted:#64748b;
+  --glass: rgba(0,0,0,0.08);
+  --text:#1e293b;
+  --gradient-start:#e2e8f0;
+  --gradient-end:#f1f5f9;
+  --canvas-bg: #f1f5f9; /* Light canvas color */
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+
+/* Use variables throughout the body style */
+body{
+  margin:0;
+  font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  background: linear-gradient(180deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  transition: background-color 0.3s, color 0.3s; /* Smooth transition */
+}
+.container{max-width:960px;margin:36px auto;padding:24px}
+header{text-align:center;position:relative} 
+h1{margin:0;font-size:2rem}
+.subtitle{color:var(--muted);margin-top:6px}
+.games-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:24px}
+.game-card{display:block;padding:18px;border-radius:12px;background:var(--card);text-decoration:none;color:inherit;box-shadow:0 6px 20px rgba(0,0,0,0.4);transition:transform .15s ease, box-shadow .15s ease}
+
+/* Adjust box-shadow for light mode */
+.light-mode .game-card{
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.game-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(0,0,0,0.6)}
+
+/* Adjust hover shadow for light mode */
+.light-mode .game-card:hover{
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.game-card .emoji{font-size:40px}
+.game-card h3{margin:8px 0 4px}
+.game-card p{margin:0;color:var(--muted)}
+footer{text-align:center;margin-top:28px;color:var(--muted)}
+
+/* Game pages shared */
+.game-wrap{max-width:900px;margin:26px auto;padding:18px}
+.topbar{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.btn{background:var(--glass);border:0;padding:8px 12px;border-radius:8px;color:inherit;cursor:pointer;transition:background 0.2s}
+.btn:hover{background:rgba(255,255,255,0.1)}
+.light-mode .btn:hover{background:rgba(0,0,0,0.1)}
+
+.scoreboard{margin-left:auto;color:var(--muted)}
+
+/* NEW THEME TOGGLE STYLE */
+.theme-toggle {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 1.5rem;
+    padding: 4px 10px;
+}
+
+/* small screens */
+@media (max-width:420px){.container{padding:12px}}

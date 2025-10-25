@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Welcome to the Mini Games Hub</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .hero {
+        padding: 80px 20px;
+        background: var(--card);
+        border-radius: 10px;
+        margin-top: 40px;
+        text-align: center;
+    }
+    .hero h1 {
+        font-size: 3em;
+        color: var(--accent);
+        margin-bottom: 10px;
+    }
+    .hero p {
+        font-size: 1.2em;
+        color: var(--text);
+        margin-bottom: 30px;
+    }
+    .hero .btn-group a {
+        margin: 0 10px;
+        padding: 15px 30px;
+        font-size: 1.1em;
+        text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+      <div style="display: flex; gap: 15px; align-items: center;">
+          <a href="leaderboard.html" style="color: var(--accent); text-decoration: none; font-weight: bold;">🏆 Leaderboard</a>
+      </div>
+  </div>
+
+  <main>
+    <div class="hero">
+        <h1>Welcome to the Mini Games Hub!</h1>
+        <p>Your one-stop destination for classic browser games built with pure JavaScript.</p>
+        <p>Login to track your high scores and challenge yourself across all our titles.</p>
+        
+        <div class="btn-group">
+            <a href="signup.html" class="btn">Start Playing (Sign Up)</a>
+            <a href="login.html" class="btn" style="background: var(--muted);">I Already Have an Account (Log In)</a>
+        </div>
+    </div>
+  </main>
+  
+  <footer>
+    <p>&copy; 2025 Mini Games Hub</p>
+  </footer>
+
+  <script src="auth.js"></script>
+  <script>
+    // CRITICAL: Setup authentication links on the Home Page
+    window.addEventListener('load', () => {
+        // If the user is already logged in, redirect them straight to the dashboard.
+        if (localStorage.getItem('minigame_currentUser')) {
+            window.location.replace('dashboard.html');
+        } else {
+            setupHeaderButtons();
+        }
+    });
+  </script>
+</body>
+</html>

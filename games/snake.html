@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Snake</title>
+<link rel="stylesheet" href="../style.css" />
+<style>canvas{background:#071827;border-radius:8px;display:block;margin-top:12px}</style>
+</head>
+<body>
+<main class="game-wrap">
+<div class="topbar">
+<button class="btn" onclick="history.back()">← Back</button>
+<h2>Snake</h2>
+<div class="scoreboard" id="snakeScore">Score: 0</div>
+</div>
+
+
+<canvas id="snake" width="400" height="400"></canvas>
+<p style="color:var(--muted);margin-top:8px">Use arrow keys or WASD to control.</p>
+</main>
+
+
+<script src="../script.js"></script>
+<script src="snake.js"></script>
+</body>
+</html>

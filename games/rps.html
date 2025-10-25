@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Rock Paper Scissors</title>
+<link rel="stylesheet" href="../style.css" />
+<style>
+    #result{text-align:center;margin-top:20px;min-height:70px}
+    #choices{text-align:center;margin-top:20px}
+    #history{margin-top:20px;padding:15px;background:var(--card);border-radius:8px;max-height:200px;overflow-y:auto}
+    #history div{padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:0.9em}
+    #history div:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+<main class="game-wrap">
+    <div class="topbar">
+    <button class="btn" onclick="history.back()">← Back</button>
+    <h2>Rock Paper Scissors</h2>
+    <div class="scoreboard" id="rpsScore">You: 0 | CPU: 0</div>
+    </div>
+
+    <p style="color:var(--muted);text-align:center;margin-top:0;">Make your choice!</p>
+
+    <div id="choices">
+    </div>
+
+    <div id="result">
+    <p style="color:var(--muted); font-weight:bold; margin-top:5px;">Awaiting your move...</p>
+    </div>
+
+    <h3>Match History</h3>
+    <div id="history">
+    </div>
+</main>
+
+<script src="../script.js"></script>
+<script src="rps.js"></script>
+</body>
+</html>

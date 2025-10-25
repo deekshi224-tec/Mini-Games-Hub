@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Games Dashboard</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        :root{
+            /* sensible defaults for theme variables */
+            --bg-dark: #0f1724;
+            --card: #0b1220;
+            --text: #e6eef8;
+            --muted: #9aa7bb;
+            --accent: #00CED1;
+            --accent-dark: #00BFFF;
+        }
+
+        /* General Layout and Scrollability */
+        body, html {
+            height: 100%;
+            margin: 0;
+            overflow-y: auto;
+            background: var(--card);
+            color: var(--text);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background: var(--bg-dark);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            text-align: center;
+            padding-bottom: 30px;
+            position: relative;
+        }
+
+        /* Game Grid and Card Styles */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            padding-bottom: 50px;
+        }
+        .game-card {
+            display: block;
+            padding: 25px;
+            background: var(--card);
+            border-radius: 12px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--text);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            border: 2px solid transparent;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, opacity 0.3s;
+            cursor: pointer;
+        }
+        .game-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border-color: var(--accent, #00CED1);
+        }
+        .game-card .emoji {
+            font-size: 3.5em;
+            margin-bottom: 10px;
+        }
+        .game-card h3 {
+            margin: 5px 0;
+            font-size: 1.4em;
+            color: var(--accent);
+        }
+        .game-card .summary {
+            font-size: 0.95em;
+            color: var(--muted);
+            line-height: 1.3;
+        }
+
+        /* Descriptions Section Styling */
+        .description-section {
+            padding: 40px 0;
+            border-top: 1px solid var(--muted);
+        }
+        .description-section h2 {
+            text-align: center;
+            color: var(--accent);
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        .game-details {
+            margin-bottom: 40px;
+            padding: 20px;
+            background: var(--card);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            display: none;
+        }
+        .game-details h3 {
+            color: var(--accent);
+            border-bottom: 2px solid var(--muted);
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+        .game-details p {
+            line-height: 1.6;
+            color: var(--text);
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        #selectGameMessage {
+            display: block;
+            text-align: center;
+            color: var(--muted);
+            font-style: italic;
+            padding: 20px;
+        }
+
+        /* NEW: Play Button Styling */
+        .play-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 30px;
+            background-color: var(--accent, #00CED1);
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .play-button:hover {
+            background-color: var(--accent-dark, #00BFFF);
+            transform: scale(1.02);
+        }
+
+        /* Feature: User Scoreboard */
+        .user-scoreboard {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border: 1px solid var(--accent);
+        }
+        .user-scoreboard h2 {
+            margin-top: 0;
+            color: var(--accent);
+            text-align: left;
+            font-size: 1.5em;
+        }
+        .score-list {
+            list-style: none;
+            padding: 0;
+        }
+        .score-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px dotted var(--muted);
+            color: var(--text);
+        }
+        .score-list li:last-child {
+            border-bottom: none;
+        }
+
+        /* Feature: Search Bar Styling */
+        .search-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        #gameSearch {
+            padding: 10px 15px;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 20px;
+            border: 2px solid var(--accent);
+            font-size: 1em;
+            background: var(--card);
+            color: var(--text);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        #gameSearch::placeholder {
+            color: var(--muted);
+        }
+
+        /* Feature: Back to Top and Logout Button Styling */
+        #backToTopBtn {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 30px;
+            z-index: 99;
+            border: none;
+            outline: none;
+            background-color: var(--accent);
+            color: white;
+            cursor: pointer;
+            padding: 15px;
+            border-radius: 50%;
+            font-size: 18px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        #backToTopBtn:hover {
+            background-color: var(--accent-dark);
+        }
+        .logout-btn {
+            background: none;
+            border: 1px solid #dc3545;
+            color: #dc3545;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+        .logout-btn:hover {
+            background-color: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <h3>Mini Games Hub</h3>
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <a href="leaderboard.html" style="color: var(--accent); text-decoration: none; font-weight: bold;">🏆 Leaderboard</a>
+            <button id="logoutBtn" class="logout-btn" onclick="handleLogout()">Logout</button>
+        </div>
+    </div>
+
+    <main class="container">
+        <header>
+            <h1>Games Dashboard</h1>
+            <p class="subtitle">Welcome back, <strong id="currentUsername">Player</strong>! Click a game card to view details.</p>
+        </header>
+
+        <div class="search-container">
+            <input type="text" id="gameSearch" placeholder="Search for a game... (e.g. Tetris, Cards)">
+        </div>
+
+        <section class="user-scoreboard">
+            <h2>Your Top Scores 🏆</h2>
+            <ul class="score-list" id="userScoreboardList">
+                <li>Snake <span style="color: var(--accent);">(Best: 0)</span></li>
+                <li>Tetris <span style="color: var(--accent);">(Best: 0)</span></li>
+            </ul>
+            <p style="font-size: 0.8em; text-align: right; color: var(--muted);">Scores require logging into a real API.</p>
+        </section>
+
+        <section class="games-grid" id="gamesGrid">
+            <a class="game-card" href="games/tic-tac-toe.html" data-keywords="tic tac toe grid puzzle two player x o" data-desc-id="desc-tictactoe">
+                <div class="emoji">❌⭕</div>
+                <h3>Tic-Tac-Toe</h3>
+                <p class="summary">The classic grid puzzle for 2 players or vs the computer.</p>
+            </a>
+            <a class="game-card" href="games/snake.html" data-keywords="snake classic arcade grow food" data-desc-id="desc-snake">
+                <div class="emoji">🐍</div>
+                <h3>Snake</h3>
+                <p class="summary">Guide the snake to eat food and grow, but avoid the walls!</p>
+            </a>
+            <a class="game-card" href="games/memory.html" data-keywords="memory cards concentration pair puzzle" data-desc-id="desc-memory">
+                <div class="emoji">🧠</div>
+                <h3>Memory Cards</h3>
+                <p class="summary">A concentration game: match pairs in the fewest turns.</p>
+            </a>
+            <a class="game-card" href="games/rps.html" data-keywords="rock paper scissors rps quick round hand game" data-desc-id="desc-rps">
+                <div class="emoji">✊✌✋</div>
+                <h3>Rock Paper Scissors</h3>
+                <p class="summary">The ultimate quick-round decider against the computer.</p>
+            </a>
+            <a class="game-card" href="games/mole.html" data-keywords="whack mole reflex hammer arcade fast" data-desc-id="desc-mole">
+                <div class="emoji">🐹🔨</div>
+                <h3>Catch the Mole</h3>
+                <p class="summary">A fast-paced reflex challenge under a strict time limit.</p>
+            </a>
+            <a class="game-card" href="games/tetris.html" data-keywords="tetris block puzzle falling classic arcade" data-desc-id="desc-tetris">
+                <div class="emoji">🧱🕹</div>
+                <h3>Tetris</h3>
+                <p class="summary">Manipulate falling blocks to clear horizontal lines.</p>
+            </a>
+            <a class="game-card" href="games/hanoi.html" data-keywords="hanoi tower puzzle disks recursive math" data-desc-id="desc-hanoi">
+                <div class="emoji">🗼🧠</div>
+                <h3>Tower of Hanoi</h3>
+                <p class="summary">A famous recursive puzzle involving moving disks between rods.</p>
+            </a>
+            <a class="game-card" href="games/breakout.html" data-keywords="breakout arkanoid paddle ball bricks arcade" data-desc-id="desc-breakout">
+                <div class="emoji">🧱🔴</div>
+                <h3>Breakout / Arkanoid</h3>
+                <p class="summary">Use the paddle to destroy bricks using vector physics.</p>
+            </a>
+        </section>
+
+        <section class="description-section">
+            <h2>Game Explanations</h2>
+
+            <p id="selectGameMessage">Click any game card above to see its detailed explanation here.</p>
+
+            <div class="game-details" id="desc-tictactoe">
+                <h3>Tic-Tac-Toe (❌⭕)</h3>
+                <p>
+                    *The Classic Grid Puzzle:* Tic-Tac-Toe is a simple, two-player game, X and O, who take turns marking the spaces in a 3x3 grid. The player who succeeds in placing three of their marks in a horizontal, vertical, or diagonal row wins the game. It's perfect for a quick mental break!
+                </p>
+                <a href="games/tic-tac-toe.html" class="play-button">PLAY TIC-TAC-TOE NOW</a>
+            </div>
+            <div class="game-details" id="desc-snake">
+                <h3>Snake (🐍)</h3>
+                <p>
+                    *The Original Eater:* Guide your growing snake around the playing field. The objective is to eat the food pellets that appear, which causes the snake to grow longer. The challenge increases as you must avoid running into the walls or, more importantly, running into your own growing tail. High score is based on the total length achieved.
+                </p>
+                <a href="games/snake.html" class="play-button">PLAY SNAKE NOW</a>
+            </div>
+            <div class="game-details" id="desc-memory">
+                <h3>Memory Cards (🧠)</h3>
+                <p>
+                    *A Concentration Game:* Also known as Concentration or Pairs, the goal is to match pairs of identical cards. The cards are laid face down, and you take turns flipping two cards face up. If they match, they are removed. If they don't, they are turned back over. The object is to complete the game in the fewest number of turns.
+                </p>
+                <a href="games/memory.html" class="play-button">PLAY MEMORY CARDS NOW</a>
+            </div>
+            <div class="game-details" id="desc-rps">
+                <h3>Rock Paper Scissors (✊✌✋)</h3>
+                <p>
+                    *The Ultimate Decider:* Rock Paper Scissors is a zero-sum hand game played between two people. Rock beats Scissors, Scissors beats Paper, and Paper beats Rock. You play against the computer in a best-of-five or continuous round format to test your luck and quick decision-making skills.
+                </p>
+                <a href="games/rps.html" class="play-button">PLAY ROCK PAPER SCISSORS NOW</a>
+            </div>
+            <div class="game-details" id="desc-mole">
+                <h3>Catch the Mole (🐹🔨)</h3>
+                <p>
+                    *A Reflex Challenge:* Get ready for high-speed action! In this classic "Whack-a-Mole" arcade style game, moles pop up from holes at random. Your goal is to click (whack) the mole before it retreats. You are scored on successful hits under a strict time limit. Fast reflexes are key to getting a high score!
+                </p>
+                <a href="games/mole.html" class="play-button">PLAY CATCH THE MOLE NOW</a>
+            </div>
+            <div class="game-details" id="desc-tetris">
+                <h3>Tetris (🧱🕹)</h3>
+                <p>
+                    *The Falling Blocks Classic:* Tetris is a tile-matching puzzle game. The player must manipulate falling geometric shapes (tetrominoes) to create horizontal lines without any gaps. When a line is formed, it disappears, and the blocks above it fall. The game ends when the stack of blocks reaches the top of the playing field.
+                </p>
+                <a href="games/tetris.html" class="play-button">PLAY TETRIS NOW</a>
+            </div>
+            <div class="game-details" id="desc-hanoi">
+                <h3>Tower of Hanoi (🗼🧠)</h3>
+                <p>
+                    *A Recursive Puzzle:* The Tower of Hanoi is a mathematical game or puzzle that consists of three rods and a number of disks of different sizes, which can slide onto any rod. The puzzle starts with the disks in a neat stack in ascending order of size on one rod. The goal is to move the entire stack to another rod, obeying three simple rules: only one disk can be moved at a time; a move consists of taking the upper disk from one stack and placing it on top of another stack; and no disk may be placed on top of a smaller disk.
+                </p>
+                <a href="games/hanoi.html" class="play-button">PLAY TOWER OF HANOI NOW</a>
+            </div>
+            <div class="game-details" id="desc-breakout">
+                <h3>Breakout / Arkanoid (🧱🔴)</h3>
+                <p>
+                    *Paddle, Ball, and Bricks:* Breakout is an arcade game where a layer of bricks lines the top of the screen. A ball travels across the screen, bouncing off the top and side walls. When a brick is hit, the ball bounces off and the brick is destroyed. The player uses a paddle at the bottom to deflect the ball upwards, keeping it in play until all bricks are destroyed.
+                </p>
+                <a href="games/breakout.html" class="play-button">PLAY BREAKOUT / ARKANOID NOW</a>
+            </div>
+
+        </section>
+    </main>
+
+    <button onclick="topFunction()" id="backToTopBtn" title="Go to top">▲</button>
+
+    <footer>
+        <p>&copy; 2025 Mini Games Hub</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        // Removed API_BASE constant as it's no longer needed for logout
+
+        window.handleLogout = function() {
+            console.log('Logout button clicked');
+            // Removed the fetch API call to the server
+            // Simply remove user data from localStorage and redirect
+            localStorage.removeItem('minigame_currentUser');
+            window.location.href = 'login.html';
+        };
+
+        // --- Dashboard Initialization and Features ---
+        window.addEventListener('load', async () => {
+            const currentUser = localStorage.getItem('minigame_currentUser');
+
+            const usernameEl = document.getElementById('currentUsername');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const searchInput = document.getElementById('gameSearch');
+            const gameCards = document.querySelectorAll('.game-card');
+
+            if (!currentUser) {
+                if (usernameEl) usernameEl.textContent = 'Guest';
+                if (logoutBtn) logoutBtn.style.display = 'none';
+            } else {
+                if (usernameEl) usernameEl.textContent = currentUser;
+                // Removed the API call for user scores
+                // displayUserScores(currentUser);
+            }
+
+            window.onscroll = scrollFunction;
+            initializeDescriptionToggle();
+
+            // Safe search listener (case-insensitive on title + keywords)
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    const searchTerm = e.target.value.toLowerCase().trim();
+
+                    gameCards.forEach(card => {
+                        const titleEl = card.querySelector('h3');
+                        const title = titleEl ? titleEl.textContent.toLowerCase() : '';
+                        const keywords = (card.getAttribute('data-keywords') || '').toLowerCase();
+
+                        const isVisible = title.includes(searchTerm) || keywords.includes(searchTerm);
+
+                        card.style.display = isVisible ? 'block' : 'none';
+                        card.style.opacity = isVisible ? '1' : '0';
+                    });
+                });
+            }
+        });
+
+        // Removed the displayUserScores function as it requires API
+
+        // Description Toggle Logic
+        function initializeDescriptionToggle() {
+            const gameCards = document.querySelectorAll('.game-card');
+            const descriptionMessage = document.getElementById('selectGameMessage');
+            const allDescriptions = document.querySelectorAll('.game-details');
+            const descriptionSection = document.querySelector('.description-section');
+
+            gameCards.forEach(card => {
+                card.addEventListener('click', (e) => {
+                    e.preventDefault();
+
+                    const targetId = card.getAttribute('data-desc-id');
+
+                    // Hide all descriptions and the introductory message
+                    allDescriptions.forEach(desc => {
+                        desc.style.display = 'none';
+                    });
+                    if (descriptionMessage) descriptionMessage.style.display = 'none';
+
+                    // Show the selected description
+                    const selectedDescription = document.getElementById(targetId);
+                    if (selectedDescription) {
+                        selectedDescription.style.display = 'block';
+
+                        // Scroll to the description section for better UX
+                        if (descriptionSection) {
+                            descriptionSection.scrollIntoView({ behavior: 'smooth' });
+                        } else {
+                            selectedDescription.scrollIntoView({ behavior: 'smooth' });
+                        }
+                    }
+                });
+            });
+        }
+
+        // Back to Top Button Logic
+        function scrollFunction() {
+            const backToTopBtn = document.getElementById("backToTopBtn");
+            if (!backToTopBtn) return;
+
+            if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+                backToTopBtn.style.display = "block";
+            } else {
+                backToTopBtn.style.display = "none";
+            }
+        }
+
+        function topFunction() {
+            document.body.scrollTop = 0;
+            document.documentElement.scrollTop = 0;
+        }
+        window.topFunction = topFunction;
+    </script>
+</body>
+</html>
